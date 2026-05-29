@@ -22,13 +22,24 @@ type UseReceiptContentResult = {
 export function useReceiptContent(
   displayName: string
 ): UseReceiptContentResult {
-  const [currentNota, setCurrentNota] = useState<string>("");
+  const generatedNota = useMemo(
+    () => generateReceipt(displayName),
+    [displayName]
+  );
+  const [storedNota, setStoredNota] = useState<string>(generatedNota);
   const [nameUsed, setNameUsed] = useState<string>(displayName);
   const [imageDataUrl, setImageDataUrl] = useState<string | null>(null);
 
-  const [editorText, setEditorText] = useState<string>("");
-  const [renderText, setRenderText] = useState<string>("");
+  const [storedEditorText, setStoredEditorText] =
+    useState<string>(generatedNota);
+  const [storedRenderText, setStoredRenderText] =
+    useState<string>(generatedNota);
   const [isRendering, setIsRendering] = useState<boolean>(true);
+
+  const isCurrentName = nameUsed === displayName;
+  const currentNota = isCurrentName ? storedNota : generatedNota;
+  const editorText = isCurrentName ? storedEditorText : generatedNota;
+  const renderText = isCurrentName ? storedRenderText : generatedNota;
 
   const textLimit = useMemo(
     () => getMaxReceiptLength(displayName),
@@ -39,23 +50,6 @@ export function useReceiptContent(
     () => editorText.trim() !== renderText.trim(),
     [editorText, renderText]
   );
-
-  // Generate receipt pertama kali & setiap nama berubah
-  useEffect(() => {
-    if (!currentNota || nameUsed !== displayName) {
-      const next = generateReceipt(displayName);
-      setCurrentNota(next);
-      setNameUsed(displayName);
-
-      // default textarea = template yang sedang dipakai
-      setEditorText(next);
-      // isi kartu & image = template ini juga
-      setRenderText(next);
-
-      setImageDataUrl(null);
-      setIsRendering(true);
-    }
-  }, [displayName, currentNota, nameUsed]);
 
   // Render PNG berbasis renderText + displayName
   useEffect(() => {
@@ -82,9 +76,10 @@ export function useReceiptContent(
 
   const handleAnother = () => {
     const next = generateReceipt(displayName);
-    setCurrentNota(next);
-    setEditorText(next);
-    setRenderText(next);
+    setStoredNota(next);
+    setNameUsed(displayName);
+    setStoredEditorText(next);
+    setStoredRenderText(next);
     setImageDataUrl(null);
     // isRendering akan di-set di effect renderText
   };
@@ -94,9 +89,20 @@ export function useReceiptContent(
     // kalau kosong atau tidak ada perubahan → NO-OP
     if (!trimmed || !hasChanges) return;
 
-    setRenderText(trimmed);
+    setStoredRenderText(trimmed);
     setImageDataUrl(null);
     // isRendering akan di-set di effect renderText
+  };
+
+  const updateEditorText = (value: string) => {
+    if (!isCurrentName) {
+      setStoredNota(generatedNota);
+      setNameUsed(displayName);
+      setStoredRenderText(generatedNota);
+      setImageDataUrl(null);
+    }
+
+    setStoredEditorText(value);
   };
 
   const displayText = renderText || currentNota;
@@ -111,7 +117,7 @@ export function useReceiptContent(
     hasChanges,
     isRendering,
     imageDataUrl,
-    setEditorText,
+    setEditorText: updateEditorText,
     handleAnother,
     handleApplyEdits,
     activeBody,
