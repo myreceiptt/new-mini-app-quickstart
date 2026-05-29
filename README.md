@@ -28,7 +28,7 @@ This repository is intentionally small and opinionated so that it can serve as a
 
 ## Tech Stack
 
-- **Next.js 15** (App Router, `app/` directory) with TypeScript
+- **Next.js 16** (App Router, `app/` directory) with TypeScript
 - **OnchainKit / MiniKit** from Coinbase:
   - `OnchainKitProvider` as the root provider (Base chain)
   - `SafeArea`, `useMiniKit`, `useComposeCast`, `useAddFrame` for Mini App integration
@@ -435,9 +435,8 @@ cd nota-mini-app
 ### 2. Install dependencies
 
 ```bash
+nvm use
 npm install
-# or
-pnpm install
 ```
 
 ### 3. Configure environment variables
@@ -476,9 +475,8 @@ These are set automatically by Vercel and usually don’t need to be added manua
 ### 4. Run locally
 
 ```bash
+nvm use
 npm run dev
-# or
-pnpm dev
 ```
 
 Open your browser and go to:
@@ -640,6 +638,35 @@ This repository is intended as a living playground for NOTA-themed experiments b
   - Tiny utilities around **$MyReceipt** or other Prof. NOTA narratives (purely experimental, non-financial)
 
 Any actual use, remix, or redistribution of this codebase must follow the terms described in the `LICENSE` file. If you are interested in collaborations or specific permissions, please refer to the contact information in `LICENSE`.
+
+---
+
+## EVERGREEN Maintenance
+
+This repo is classified as **Class A — App Repo** under the Prof. NOTA EVERGREEN Standard.
+
+- Runtime target: **Node.js 24.x** (`.nvmrc`, `package.json#engines`)
+- Package manager: **npm 11.x** (`packageManager: npm@11.8.0`)
+- Lockfile: `package-lock.json`
+- Framework: **Next.js 16.2.6** with Webpack explicitly selected because the repo still uses a custom `webpack` config.
+
+### Current Evergreen Status
+
+- Monthly safe updates are applied for React 19, Next-compatible lint config, TanStack Query, Viem, Farcaster Mini App SDK, Vercel Analytics, Lucide, and type packages.
+- Quarterly major updates applied: Next.js 16, `@vercel/analytics` 2, `lucide-react` 1, and `@farcaster/miniapp-sdk` 0.3.
+- Intentionally deferred: `@types/node` 25 because the repo targets Node 24.x; `wagmi` 3 because `@coinbase/onchainkit@1.1.2` still peers to `wagmi@^2.16`; TypeScript 5.9/6 because `@farcaster/quick-auth@0.0.8` peers to `typescript@5.8.3`; ESLint 10 because the current Next/TypeScript ESLint parser stack fails validation.
+- Remaining audit findings are moderate transitive issues in Next/PostCSS and Web3 wallet stacks that currently require breaking or incompatible dependency changes.
+
+### Evergreen Commands
+
+```bash
+nvm use
+npm ci
+npm outdated
+npm audit --audit-level=moderate
+npm run lint
+npm run build
+```
 
 ---
 
